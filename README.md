@@ -18,12 +18,13 @@
    rule-providers:
      dns-servers:
        type: http
-       behavior: domain
+       behavior: classical
        format: yaml
        interval: 86400
        url: "https://raw.githubusercontent.com/Zero-Vz/dns-rules/main/dns-complete.yaml"
    ```
-3. **应用规则**  
+   
+4. **应用规则**  
    在 `rules` 部分使用这个规则集：
    ```yaml
    rules:
