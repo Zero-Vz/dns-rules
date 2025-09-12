@@ -7,7 +7,7 @@
 - **全面覆盖**：包含国内外主流公共 DNS 服务提供商的域名和 IP 地址。
 - **支持 DoH 和 DoT**：涵盖支持加密传输的 DNS 服务。
 - **运营商 DNS**：包含国内主要运营商（中国移动、中国联通、中国电信）的 DNS 服务器地址。
-- **自动更新**：通过 CDN 加速，确保规则集的实时更新。
+- **自动更新**：通过 GitHub 的 raw 文件链接，确保规则集的实时更新。
 
 ## 使用方法
 1. **保存文件**  
@@ -21,23 +21,22 @@
        behavior: domain
        format: yaml
        interval: 86400
-       url: "https://cdn.jsdelivr.net/gh/yourusername/your-repo-name@main/dns-complete.yaml"
+       url: "https://raw.githubusercontent.com/Zero-Vz/dns-rules/main/dns-complete.yaml"
    ```
 3. **应用规则**  
    在 `rules` 部分使用这个规则集：
    ```yaml
    rules:
      - RULE-SET,dns-servers,DIRECT
-     - AND,DST-PORT,53,NETWORK,UDP,DIRECT
-     - AND,DST-PORT,853,NETWORK,TCP,DIRECT
    ```
 
+## 文件链接
+- **GitHub 原始链接**：[https://github.com/Zero-Vz/dns-rules/blob/main/dns-complete.yaml](https://github.com/Zero-Vz/dns-rules/blob/main/dns-complete.yaml)
+- **Raw 文件链接**：[https://raw.githubusercontent.com/Zero-Vz/dns-rules/main/dns-complete.yaml](https://raw.githubusercontent.com/Zero-Vz/dns-rules/main/dns-complete.yaml)
+- **CDN 加速链接**（可选）：[https://cdn.jsdelivr.net/gh/Zero-Vz/dns-rules@main/dns-complete.yaml](https://cdn.jsdelivr.net/gh/Zero-Vz/dns-rules@main/dns-complete.yaml)
+
 ## 贡献
-如果你发现任何遗漏的主流 DNS 服务提供商，请提交 Pull Request 或 Issue，我会及时更新规则集。
+如果你发现任何遗漏的主流 DNS 服务提供商，或者有任何改进建议，请提交 Pull Request 或 Issue。你的贡献将帮助我们不断完善这个规则集。
 
 ## 许可
 本项目采用 [MIT 许可证](LICENSE)。
-
----
-
-希望这个描述能帮助你更好地介绍你的 GitHub 仓库！如果有任何其他需求，请随时告诉我。
