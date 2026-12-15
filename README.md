@@ -44,28 +44,30 @@
 
 ## 国内 IP 分离列表（IPv4 / IPv6）
 
-`cnip4.list`（IPv4）与 `cnip6.list`（IPv6）由 GitHub Actions 每天 06:00（UTC+8）从 [DustinWin/ruleset_geodata](https://github.com/DustinWin/ruleset_geodata) 所使用的 `DustinWin/geoip` `cnip.list` 自动重新拆分并提交；上游无变化时不产生提交。
+`cnipv4.list`（IPv4）与 `cnipv6.list`（IPv6）由 GitHub Actions 每天 06:00（UTC+8）从 [DustinWin/ruleset_geodata](https://github.com/DustinWin/ruleset_geodata) 所使用的 `DustinWin/geoip` `cnip.list` 自动重新拆分并提交；上游无变化时不产生提交。
 
-- IPv4：`https://raw.githubusercontent.com/Zero-Vz/dns-rules/main/cnip4.list`
-- IPv6：`https://raw.githubusercontent.com/Zero-Vz/dns-rules/main/cnip6.list`
+- IPv4：`https://raw.githubusercontent.com/Zero-Vz/dns-rules/main/cnipv4.list`
+- IPv6：`https://raw.githubusercontent.com/Zero-Vz/dns-rules/main/cnipv6.list`
 - 手动触发：仓库 Actions 页 `Split CN IP rules (IPv4 / IPv6)` → Run workflow
 
 mihomo 引用示例（`format: text`，注意 `behavior` 为 `ipcidr`）：
 
 ```yaml
 rule-providers:
-  大陆地址4:
-    <<: *ipcidr
+  大陆地址v4:
+    type: http
+    behavior: ipcidr
     format: text
-    url: "https://raw.githubusercontent.com/Zero-Vz/dns-rules/main/cnip4.list"
-  大陆地址6:
-    <<: *ipcidr
+    url: "https://raw.githubusercontent.com/Zero-Vz/dns-rules/main/cnipv4.list"
+  大陆地址v6:
+    type: http
+    behavior: ipcidr
     format: text
-    url: "https://raw.githubusercontent.com/Zero-Vz/dns-rules/main/cnip6.list"
+    url: "https://raw.githubusercontent.com/Zero-Vz/dns-rules/main/cnipv6.list"
 ```
 
 ```yaml
 rules:
-  - RULE-SET,大陆地址6,国内V6出口,no-resolve
-  - RULE-SET,大陆地址4,国内V4出口,no-resolve
+  - RULE-SET,大陆地址v6,国内V6出口,no-resolve
+  - RULE-SET,大陆地址v4,国内V4出口,no-resolve
 ```
