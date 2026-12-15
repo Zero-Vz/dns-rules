@@ -55,13 +55,11 @@ mihomo 引用示例（`format: text`，注意 `behavior` 为 `ipcidr`）：
 ```yaml
 rule-providers:
   大陆地址v4:
-    type: http
-    behavior: ipcidr
+    <<: *ipcidr
     format: text
     url: "https://raw.githubusercontent.com/Zero-Vz/dns-rules/main/cnipv4.list"
   大陆地址v6:
-    type: http
-    behavior: ipcidr
+    <<: *ipcidr
     format: text
     url: "https://raw.githubusercontent.com/Zero-Vz/dns-rules/main/cnipv6.list"
 ```
