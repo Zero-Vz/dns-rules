@@ -42,23 +42,23 @@ jobs:
           # 兼容 "IP-CIDR,cidr" / "value,cidr" / 纯 "cidr" 三种行格式
           sed 's/.*,//' /tmp/cnip/source.list | tr -d '\r' > /tmp/cnip/cidrs.list
 
-          grep -E '^([0-9]{1,3}\.){3}[0-9]{1,3}/[0-9]{1,2}$' /tmp/cnip/cidrs.list | sort -u > cnip4.list
-          grep -E '^[0-9A-Fa-f:]+/[0-9]{1,3}$' /tmp/cnip/cidrs.list | sort -u > cnip6.list
+          grep -E '^([0-9]{1,3}\.){3}[0-9]{1,3}/[0-9]{1,2}$' /tmp/cnip/cidrs.list | sort -u > cnipv4.list
+          grep -E '^[0-9A-Fa-f:]+/[0-9]{1,3}$' /tmp/cnip/cidrs.list | sort -u > cnipv6.list
 
-          test -s cnip4.list
-          test -s cnip6.list
-          echo "IPv4 entries: $(wc -l < cnip4.list)"
-          echo "IPv6 entries: $(wc -l < cnip6.list)"
+          test -s cnipv4.list
+          test -s cnipv6.list
+          echo "IPv4 entries: $(wc -l < cnipv4.list)"
+          echo "IPv6 entries: $(wc -l < cnipv6.list)"
 
       - name: Commit and push if changed
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git diff --quiet -- cnip4.list cnip6.list; then
+          if git diff --quiet -- cnipv4.list cnipv6.list; then
             echo "No changes to commit."
             exit 0
           fi
-          git add cnip4.list cnip6.list
+          git add cnipv4.list cnipv6.list
           git commit -m "chore: update split CN IP rules ($(date -u +%Y-%m-%d))"
           git push
