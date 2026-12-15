@@ -24,11 +24,22 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/cnip
-          # 规则来源：DustinWin/ruleset_geodata 使用的 DustinWin/geoip 发布资产
-          curl -fsSL --retry 3 --retry-delay 5 --max-time 120 \
-            "https://github.com/DustinWin/geoip/releases/download/ips/cnip.list" \
-            -o /tmp/cnip/source.list
-          # 兼容 "value,cidr" 与纯 "cidr" 两种行格式
+          # 规则来源：DustinWin/ruleset_geodata（mihomo 规则集分支）
+          # 主源拉取失败时回退到其上游 DustinWin/geoip 的 cnip.list 发布资产
+          ok=0
+          for url in \
+            "https://raw.githubusercontent.com/DustinWin/ruleset_geodata/mihomo-ruleset/cnip.list" \
+            "https://github.com/DustinWin/geoip/releases/download/ips/cnip.list"; do
+            if curl -fsSL --retry 2 --retry-delay 5 --max-time 120 "$url" -o /tmp/cnip/source.list; then
+              echo "Fetched from: $url"
+              ok=1
+              break
+            fi
+            echo "Fetch failed, trying next source: $url" >&2
+          done
+          test "$ok" = "1"
+
+          # 兼容 "IP-CIDR,cidr" / "value,cidr" / 纯 "cidr" 三种行格式
           sed 's/.*,//' /tmp/cnip/source.list | tr -d '\r' > /tmp/cnip/cidrs.list
 
           grep -E '^([0-9]{1,3}\.){3}[0-9]{1,3}/[0-9]{1,2}$' /tmp/cnip/cidrs.list | sort -u > cnip4.list
