@@ -1,0 +1,53 @@
+name: Split CN IP rules (IPv4 / IPv6)
+
+on:
+  schedule:
+    # 06:00 Asia/Shanghai (UTC+8) = 22:00 UTC previous day
+    - cron: '0 22 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: split-cnip
+  cancel-in-progress: false
+
+jobs:
+  split:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fetch source and split by IP family
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/cnip
+          # 规则来源：DustinWin/ruleset_geodata 使用的 DustinWin/geoip 发布资产
+          curl -fsSL --retry 3 --retry-delay 5 --max-time 120 \
+            "https://github.com/DustinWin/geoip/releases/download/ips/cnip.list" \
+            -o /tmp/cnip/source.list
+          # 兼容 "value,cidr" 与纯 "cidr" 两种行格式
+          sed 's/.*,//' /tmp/cnip/source.list | tr -d '\r' > /tmp/cnip/cidrs.list
+
+          grep -E '^([0-9]{1,3}\.){3}[0-9]{1,3}/[0-9]{1,2}$' /tmp/cnip/cidrs.list | sort -u > cnip4.list
+          grep -E '^[0-9A-Fa-f:]+/[0-9]{1,3}$' /tmp/cnip/cidrs.list | sort -u > cnip6.list
+
+          test -s cnip4.list
+          test -s cnip6.list
+          echo "IPv4 entries: $(wc -l < cnip4.list)"
+          echo "IPv6 entries: $(wc -l < cnip6.list)"
+
+      - name: Commit and push if changed
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- cnip4.list cnip6.list; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git add cnip4.list cnip6.list
+          git commit -m "chore: update split CN IP rules ($(date -u +%Y-%m-%d))"
+          git push
